@@ -1,0 +1,169 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function isApprovedDriver() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/drivers/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/drivers/$(request.auth.uid)).data.approved == true;
+    }
+
+    function isCustomerOrder() {
+      return isSignedIn() && resource.data.customerUid == request.auth.uid;
+    }
+
+    function isDriverOrder() {
+      return isSignedIn() && resource.data.driverUid == request.auth.uid;
+    }
+
+    function onlyChanges(allowed) {
+      // allowed is a list of field names.
+      return request.resource.data.diff(resource.data).changedKeys().hasOnly(allowed);
+    }
+
+    function isValidLatLng(p) {
+      return p is map
+        && p.latitude is number
+        && p.longitude is number
+        && p.latitude >= -90 && p.latitude <= 90
+        && p.longitude >= -180 && p.longitude <= 180;
+    }
+
+    /** Treat missing chat as empty list (legacy docs). */
+    function chatOf(data) {
+      return data.keys().hasAll(['chat']) && data.chat is list ? data.chat : [];
+    }
+
+    /** Single message append; sender validated (full chat prefix integrity needs Admin/Cloud Function writers). */
+    function customerChatAppendOk() {
+      let old = chatOf(resource.data);
+      let neu = chatOf(request.resource.data);
+      return neu.size() == old.size() + 1
+        && neu[neu.size() - 1].sender == 'customer';
+    }
+
+    /** Unchanged chat or exactly one driver message appended. */
+    function driverChatMutOk() {
+      let old = chatOf(resource.data);
+      let neu = chatOf(request.resource.data);
+      return neu.size() == old.size()
+        || (
+          neu.size() == old.size() + 1
+          && neu[neu.size() - 1].sender == 'driver'
+        );
+    }
+
+    match /config/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /users/{uid}/ratings/{orderId} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+      allow create, update: if isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.orderId == orderId
+        && request.resource.data.overall is number
+        && request.resource.data.overall >= 1
+        && request.resource.data.overall <= 5
+        && request.resource.data.driverRating is number
+        && request.resource.data.washRating is number
+        && request.resource.data.punctuality is number
+        && request.resource.data.careItems is number
+        && request.resource.data.communication is number
+        && request.resource.data.tags is list
+        && request.resource.data.note is string
+        && request.resource.data.createdAt is number
+        && request.resource.data.keys().hasOnly([
+          'orderId', 'overall', 'driverRating', 'washRating', 'punctuality',
+          'careItems', 'communication', 'tags', 'note', 'createdAt',
+        ]);
+    }
+
+    match /users/{uid} {
+      allow read, write: if isSignedIn() && request.auth.uid == uid;
+      allow read, write: if isAdmin();
+    }
+
+    match /drivers/{uid} {
+      // Approved drivers are readable by any signed-in user so customers can show name/phone on active orders.
+      // Do not store highly sensitive fields on this document in production (prefer Auth + server).
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == uid) ||
+        (isSignedIn() && resource.data.approved == true);
+      allow create: if isSignedIn() && request.auth.uid == uid;
+      allow delete: if isAdmin();
+
+      allow update: if isAdmin() ||
+        (
+          isSignedIn() &&
+          request.auth.uid == uid &&
+          // drivers can't self-approve
+          request.resource.data.approved == resource.data.approved
+        );
+    }
+
+    match /orders/{orderId} {
+      // Card checkout creates orders server-side (Admin SDK). Clients may only create paid / cash orders as "received".
+      allow create: if isSignedIn()
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.status == 'received';
+
+      allow read: if isAdmin() ||
+        (isSignedIn() && resource.data.customerUid == request.auth.uid) ||
+        (isApprovedDriver() && resource.data.driverUid == request.auth.uid) ||
+        (isApprovedDriver() && resource.data.driverUid == null && resource.data.status == 'received');
+
+      // Customers: append chat + updatedAt only (no tampering with totals or assignment).
+      allow update: if isCustomerOrder()
+        && onlyChanges(['chat', 'updatedAt'])
+        && customerChatAppendOk();
+
+      // Customers: cancel while still in received (server should enforce time window in production).
+      allow update: if isCustomerOrder()
+        && onlyChanges(['status', 'updatedAt'])
+        && resource.data.status == 'received'
+        && request.resource.data.status == 'cancelled';
+
+      // Abandon card checkout (no charge completed on Stripe for awaiting_payment drafts).
+      allow update: if isCustomerOrder()
+        && onlyChanges(['status', 'updatedAt'])
+        && resource.data.status == 'awaiting_payment'
+        && request.resource.data.status == 'cancelled';
+
+      // Drivers: can claim (set driverUid once) + update driver meta + status + append chat.
+      allow update: if isSignedIn()
+        && (
+          // Claim order (unassigned -> assigned to self) + optional first location.
+          (
+            resource.data.driverUid == null
+            && request.resource.data.driverUid == request.auth.uid
+            && onlyChanges(['driverUid', 'driverLocation', 'etaMinutes', 'updatedAt'])
+            && (
+              !(request.resource.data.driverLocation is map) || isValidLatLng(request.resource.data.driverLocation)
+            )
+          )
+          ||
+          // Update assigned order.
+          (
+            isDriverOrder()
+            && onlyChanges(['driverLocation', 'etaMinutes', 'status', 'chat', 'updatedAt'])
+            && (
+              !(request.resource.data.driverLocation is map) || isValidLatLng(request.resource.data.driverLocation)
+            )
+            && driverChatMutOk()
+          )
+        );
+
+      // Admin: can update anything.
+      allow update, delete: if isAdmin();
+    }
+  }
+}

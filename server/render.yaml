@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: laundrypro-payments
+    env: docker
+    rootDir: server
+    plan: starter
+    autoDeploy: true
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 4242
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: PRICING_FIRESTORE_PATH
+        sync: false
+

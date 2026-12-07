@@ -1,0 +1,30 @@
+{
+  "name": "loomi-remotion",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "start": "remotion studio",
+    "build": "remotion render src/index.ts LoomiHero out/loomi-hero.mp4",
+    "build:bg": "remotion render src/index.ts LoomiMotionBg out/loomi-motion-bg.mp4",
+    "build:pill": "remotion render src/index.ts LoomiPillOrbit out/loomi-pill-orbit.mp4",
+    "build:type": "remotion render src/index.ts LoomiSearchTyping out/loomi-search-typing.mp4",
+    "build:motion:order-placed": "remotion render src/index.ts ORDER_PLACED_CELEBRATION ../assets/motion/order-placed-celebration.mp4",
+    "build:motion:onboarding": "remotion render src/index.ts ONBOARDING_HERO ../assets/motion/onboarding-hero.mp4",
+    "build:motion:driver-online": "remotion render src/index.ts DRIVER_ONLINE ../assets/motion/driver-online.mp4",
+    "build:motion:empty-orders": "remotion render src/index.ts EMPTY_STATE_ORDERS ../assets/motion/empty-state-orders.mp4",
+    "build:motion:new": "npm run build:motion:order-placed && npm run build:motion:onboarding && npm run build:motion:driver-online && npm run build:motion:empty-orders",
+    "build:all": "npm run build:motion:new && npm run build && npm run build:bg && npm run build:pill && npm run build:type",
+    "upgrade": "remotion upgrade"
+  },
+  "dependencies": {
+    "@remotion/google-fonts": "^4.0.459",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.459"
+  },
+  "devDependencies": {
+    "@remotion/cli": "4.0.459",
+    "@types/react": "18.3.12",
+    "typescript": "5.6.3"
+  }
+}

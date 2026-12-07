@@ -1,0 +1,104 @@
+{
+  "expo": {
+    "scheme": "laundrypro",
+    "name": "LaundryPro",
+    "slug": "laundrypro",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleLocalizations": [
+          "en",
+          "ar"
+        ]
+      },
+      "bundleIdentifier": "com.anonymous.LaundryPro"
+    },
+    "android": {
+      "package": "com.anonymous.laundrypro",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": true,
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "adminPin": "",
+      "googleWebClientId": "",
+      "googleIosClientId": "",
+      "googleAndroidClientId": "",
+      "appleClientId": "",
+      "firebaseApiKey": "AIzaSyC_9Cu1dvBAYO3IklbOhpWZUodKYv1WNdo",
+      "firebaseAuthDomain": "laundrypro-loomis-ahmed.firebaseapp.com",
+      "firebaseProjectId": "laundrypro-loomis-ahmed",
+      "firebaseStorageBucket": "laundrypro-loomis-ahmed.firebasestorage.app",
+      "firebaseMessagingSenderId": "723504705549",
+      "firebaseAppId": "1:723504705549:web:b0c8114257a1305da96544",
+      "useFirebaseEmulators": false,
+      "firebaseEmulatorHost": "127.0.0.1",
+      "stripePublishableKey": "",
+      "paymentsBackendUrl": "",
+      "merchantCountryCode": "SA",
+      "applePayMerchantId": "",
+      "awsRegion": "",
+      "awsGraphqlEndpoint": "",
+      "awsApiKey": "",
+      "googleMapsApiKey": "",
+      "aiEndpoint": "https://api.openai.com/v1/chat/completions",
+      "aiApiKey": "",
+      "aiModel": "gpt-4o-mini",
+      "eas": {
+        "projectId": "5aa3f587-f61f-41fa-9277-39b920042858"
+      }
+    },
+    "plugins": [
+      [
+        "expo-localization",
+        {
+          "supportedLocales": [
+            "en",
+            "ar"
+          ]
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow LaundryPro to select images for catalog items and offer posters (admin only)."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow LaundryPro to access your location to set pickup and delivery address."
+        }
+      ],
+      [
+        "@stripe/stripe-react-native",
+        {
+          "merchantIdentifier": "merchant.com.anonymous.LaundryPro"
+        }
+      ],
+      "expo-web-browser"
+    ],
+    "owner": "ahmedshah2404s-organization"
+  }
+}
