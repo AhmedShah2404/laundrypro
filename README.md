@@ -20,13 +20,24 @@ Built as an industry project with **NordInfini**, Al-Khobar, Saudi Arabia · pub
 
 ## 📱 Screenshots
 
-<p align="center">
-  <img src="docs/screenshots/01-home.png" width="170" alt="Home" />
-  <img src="docs/screenshots/02-sign-in.png" width="170" alt="Sign in" />
-  <img src="docs/screenshots/03-create-account.png" width="170" alt="Create account" />
-  <img src="docs/screenshots/04-pickup-location.png" width="170" alt="Pickup location" />
-  <img src="docs/screenshots/05-checkout.png" width="170" alt="Checkout" />
-</p>
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/01-home.png" width="190" alt="Home" /><br/><sub><b>Home</b> · express pickup, services</sub></td>
+    <td align="center"><img src="docs/screenshots/02-ai-concierge.png" width="190" alt="AI concierge" /><br/><sub><b>Loomi AI concierge</b> · stain advice</sub></td>
+    <td align="center"><img src="docs/screenshots/03-my-orders.png" width="190" alt="My orders" /><br/><sub><b>My orders</b> · live status, re-order</sub></td>
+    <td align="center"><img src="docs/screenshots/04-cart.png" width="190" alt="Cart" /><br/><sub><b>Cart</b> · pickup window, promo codes</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/05-checkout.png" width="190" alt="Checkout" /><br/><sub><b>Checkout</b> · Mada / Apple Pay / cash</sub></td>
+    <td align="center"><img src="docs/screenshots/06-order-tracking.png" width="190" alt="Order tracking" /><br/><sub><b>Order tracking</b> · step-by-step progress</sub></td>
+    <td align="center"><img src="docs/screenshots/07-profile-wallet.png" width="190" alt="Profile and wallet" /><br/><sub><b>Profile</b> · wallet, points, coupons</sub></td>
+    <td align="center"><img src="docs/screenshots/08-driver-portal.png" width="190" alt="Driver portal" /><br/><sub><b>Driver portal</b> · separate driver sign-in</sub></td>
+  </tr>
+</table>
+
+## 📄 Project documentation
+
+Final project report and project presentation: **[Google Drive folder](https://drive.google.com/drive/folders/1-OLnmWxZs2qDaxDQLQpYwUjHYJsYyBcY?usp=sharing)**
 
 ## 💡 The problem
 
