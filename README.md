@@ -11,7 +11,7 @@
 ![Stripe](https://img.shields.io/badge/Stripe-Payments-635BFF?logo=stripe&logoColor=white)
 ![i18n](https://img.shields.io/badge/i18n-EN_%2F_AR_RTL-2ea44f)
 
-Final-year B.Tech project · Computer Science & Engineering, **Manipal Institute of Technology** (2026)
+Final-year B.Tech project · Computer Science & Engineering, **Manipal Institute of Technology** (2026)<br/>
 Built as an industry project with **NordInfini**, Al-Khobar, Saudi Arabia · published with the company's permission
 
 </div>
